@@ -24,12 +24,19 @@ class ClothingAdded extends ClosetEvent {
 }
 
 class ClothingUpdated extends ClosetEvent {
-  final ClothingItem item;
+  final ClothingItem oldItem;
+  final ClothingItem updatedItem;
 
-  const ClothingUpdated(this.item);
+  const ClothingUpdated({
+    required this.oldItem,
+    required this.updatedItem,
+  });
 
   @override
-  List<Object?> get props => [item];
+  List<Object?> get props => [
+    oldItem,
+    updatedItem,
+  ];
 }
 
 class ClothingDeleted extends ClosetEvent {

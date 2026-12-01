@@ -86,13 +86,21 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
     ClothingUpdated event,
     Emitter<ClosetState> emit,
   ) async {
+    final oldItem = event.oldItem;
+    final updatedItem = event.updatedItem;
+    final imageChanged = oldItem.imagePath != updatedItem.imagePath;
+
     try {
-      await databaseService.updateClothing(event.item);
+      await databaseService.updateClothing(updatedItem);
+
+      if (imageChanged && !oldItem.isAssetImage) {
+        await imageStorageService.deleteImage(oldItem.imagePath);
+      }
       
       final updatedWardrobe = 
           state.wardrobe.map((item) {
-        if (item.id == event.item.id) {
-          return event.item;
+        if (item.id == updatedItem.id) {
+          return updatedItem;
         }
 
         return item;
@@ -105,6 +113,13 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
         ),
       );
     } catch (e) {
+      if (imageChanged && !updatedItem.isAssetImage) {
+        try {
+          await imageStorageService.deleteImage(updatedItem.imagePath);
+        } catch (_) {
+
+        }
+      }
       emit(
         state.copyWith(
           errorMessage: 'Could not update clothing.',
@@ -133,16 +148,30 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
         return current.id != item.id;
       }).toList();
 
+      final updatedFavorites = state.favorites.where((favorite) {
+        return favorite.topId != item.id &&
+            favorite.bottomId != item.id &&
+            favorite.shoeId != item.id;
+      }).toList();
+
+      final updatedHistory = state.history.where((history) {
+        return history.topId != item.id &&
+            history.bottomId != item.id &&
+            history.shoeId != item.id;
+      }).toList();
+
       emit(
         state.copyWith(
           wardrobe: updatedWardrobe,
+          favorites: updatedFavorites,
+          history: updatedHistory,
           clearError: true,
         ),
       );
     } catch (e) {
       emit(
         state.copyWith(
-          errorMessage: 'Could not delete clothing,',
+          errorMessage: 'Could not delete clothing.',
         ),
       );
     }
@@ -198,13 +227,13 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
         await databaseService.deleteFavoriteOutfit(event.outfit.id!);
       }
 
+      final updatedFavorites = state.favorites.where((favorite) {
+        return favorite.id != event.outfit.id;
+      }).toList();
+
       emit(
         state.copyWith(
-          favorites: state.favorites.where(
-            (favorite) {
-              return favorite.id != event.outfit.id;
-            },
-          ).toList(),
+          favorites: updatedFavorites,
           clearError: true,
         ),
       );
@@ -251,13 +280,13 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
         await databaseService.deleteOutfitHistory(event.history.id!);
       }
 
+      final updatedHistory = state.history.where((history) {
+        return history.id != event.history.id;
+      }).toList();
+
       emit(
         state.copyWith(
-          history: state.history.where(
-            (history) {
-              return history.id != event.history.id;
-            },
-          ).toList(),
+          history: updatedHistory,
           clearError: true,
         ),
       );

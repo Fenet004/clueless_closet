@@ -15,8 +15,7 @@ import '../services/weather_service.dart';
 import '../widgets/clothing_picker.dart';
 import '../widgets/selection_chips.dart';
 
-class PickerScreen
-    extends StatefulWidget {
+class PickerScreen extends StatefulWidget {
   const PickerScreen({
     super.key,
   });
@@ -125,6 +124,43 @@ class _PickerScreenState
             'Shoes';
       },
     ).toList();
+  }
+
+  bool _outfitStillExists(
+    Outfit outfit,
+    List<ClothingItem> wardrobe,
+  ) {
+    final ids = wardrobe
+        .map(
+          (item) => item.id,
+        )
+        .whereType<int>()
+        .toSet();
+
+    return outfit.top.id != null &&
+        outfit.bottom.id != null &&
+        outfit.shoes.id != null &&
+        ids.contains(outfit.top.id) &&
+        ids.contains(outfit.bottom.id) &&
+        ids.contains(outfit.shoes.id);
+  }
+
+  void _handleWardrobeChange(ClosetState state) {
+    final outfit = selectedOutfit;
+
+    if (outfit == null) {
+      return;
+    }
+
+    if (_outfitStillExists(outfit, state.wardrobe)) {
+      return;
+    }
+
+    setState(() {
+      selectedOutfit = null;
+      showMatchResult = false;
+      outfitMarkedAsWorn = false;
+    });
   }
 
   Future<void>
@@ -1040,10 +1076,19 @@ class _PickerScreenState
   Widget build(
     BuildContext context,
   ) {
-    return BlocBuilder<
+    return BlocListener<
         ClosetBloc,
         ClosetState>(
-      builder:
+      listenWhen: (previous, current) {
+        return previous.wardrobe != current.wardrobe;
+      },
+      listener: (context, state) {
+        _handleWardrobeChange(state);
+      },
+      child: BlocBuilder<
+          ClosetBloc,
+          ClosetState>(
+            builder:
           (context, state) {
         if (state.isLoading) {
           return const Scaffold(
@@ -1420,6 +1465,8 @@ class _PickerScreenState
           ),
         );
       },
+          )
+      
     );
   }
 }

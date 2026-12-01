@@ -58,7 +58,7 @@ class DatabaseService {
         season TEXT NOT NULL,
         warmthLevel INTEGER NOT NULL DEFAULT 3,
         rainSuitable INTEGER NOT NULL DEFAULT 0,
-        waterResistant INTEGER NOT NULL DEFAULT 0,
+        waterResistant INTEGER NOT NULL DEFAULT 0
       )
       ''',
     );
@@ -70,7 +70,7 @@ class DatabaseService {
         topId INTEGER NOT NULL,
         bottomId INTEGER NOT NULL,
         shoeId INTEGER NOT NULL,
-        score INTEGER NOT NULL
+        score INTEGER NOT NULL,
 
         FOREIGN KEY (topId)
           REFERENCES clothing(id)
@@ -78,7 +78,7 @@ class DatabaseService {
 
         FOREIGN KEY (bottomId)
           REFERENCES clothing(id)
-          ON DELETE CASCADE
+          ON DELETE CASCADE,
         
         FOREIGN KEY (shoeId)
           REFERENCES clothing(id)
@@ -103,13 +103,13 @@ class DatabaseService {
         
         FOREIGN KEY (bottomId)
           REFERENCES clothing(id)
-          ON DELETE CASCADE
+          ON DELETE CASCADE,
         
         FOREIGN KEY (shoeId)
           REFERENCES clothing(id)
           ON DELETE CASCADE
       )
-      '''
+      ''',
     );
   }
 
@@ -152,9 +152,21 @@ class DatabaseService {
           topId INTEGER NOT NULL,
           bottomId INTEGER NOT NULL,
           shoeId INTEGER NOT NULL,
-          score INTEGER NOT NULL
+          score INTEGER NOT NULL,
+
+          FOREIGN KEY (topId)
+            REFERENCES clothing(id)
+            ON DELETE CASCADE,
+
+          FOREIGN KEY (bottomId)
+            REFERENCES clothing(id)
+            ON DELETE CASCADE,
+
+          FOREIGN KEY (shoeId)
+            REFERENCES clothing(id)
+            ON DELETE CASCADE
         )
-        '''
+        ''',
       );
     }
 
@@ -239,11 +251,20 @@ class DatabaseService {
   }
 
   Future<void> updateClothing(ClothingItem item) async {
+    if (item.id == null) {
+      throw ArgumentError(
+        'Cannot update clothing without an id.',
+      );
+    }
+
     final db = await database;
+    final map = item.toMap();
+
+    map.remove('id');
 
     await db.update(
       'clothing',
-      item.toMap(),
+      map,
       where: 'id = ?',
       whereArgs: [item.id],
     );
@@ -252,11 +273,25 @@ class DatabaseService {
   Future<void> deleteClothing(int id) async {
     final db = await database;
 
-    await db.delete(
-      'clothing',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    await db.transaction((txn) async {
+      await txn.delete(
+        'favorite_outfits',
+        where: 'topId = ? OR bottomId = ? OR shoeId = ?',
+        whereArgs: [id, id, id],
+      );
+
+      await txn.delete(
+        'outfit_history',
+        where: 'topId = ? OR bottomId = ? OR shoeId = ?',
+        whereArgs: [id, id, id],
+      );
+
+      await txn.delete(
+        'clothing',
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    });
   }
 
   Future<SavedOutfit> insertFavoriteOutfit(SavedOutfit outfit) async {

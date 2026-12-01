@@ -4,6 +4,15 @@ import 'package:path_provider/path_provider.dart';
 
 class ImageStorageService {
   Future<String> saveImage(String originalPath) async {
+    final originalFile = File(originalPath);
+
+    if (!await originalFile.exists()) {
+      throw FileSystemException(
+        'Selected image does not exist.',
+        originalPath,
+      );
+    }
+
     final directory = await getApplicationDocumentsDirectory();
 
     final imageDirectory = Directory(
@@ -20,19 +29,22 @@ class ImageStorageService {
     }
 
     final extension = path.extension(originalPath);
-    final fileName = '${DateTime.now().millisecondsSinceEpoch}$extension';
+    final fileName = '${DateTime.now().microsecondsSinceEpoch}$extension';
     final permanentPath = path.join(
       imageDirectory.path,
       fileName,
     );
 
-    final originalFile = File(originalPath);
     final savedFile = await originalFile.copy(permanentPath);
 
     return savedFile.path;
   }
 
   Future<void> deleteImage(String imagePath) async {
+    if (imagePath.isEmpty) {
+      return;
+    }
+
     final file = File(imagePath);
 
     if (await file.exists()) {
