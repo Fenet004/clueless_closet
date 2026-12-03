@@ -37,9 +37,7 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: Colors.black12,
-          ),
+          side: BorderSide(color: Colors.black12),
         ),
       ),
 
@@ -51,7 +49,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          textStyle:const TextStyle(
+          textStyle: const TextStyle(
             fontWeight: FontWeight.w700,
             letterSpacing: 0.5,
           ),
@@ -62,9 +60,7 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: dark,
           minimumSize: const Size.fromHeight(48),
-          side: const BorderSide(
-            color: Colors.black26,
-          ),
+          side: const BorderSide(color: Colors.black26),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -80,16 +76,11 @@ class AppTheme {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: Colors.black12,
-          ),
+          borderSide: const BorderSide(color: Colors.black12),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: primary,
-            width: 2,
-          ),
+          borderSide: const BorderSide(color: primary, width: 2),
         ),
       ),
 
@@ -102,12 +93,8 @@ class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: Colors.white,
         selectedColor: const Color(0xFFFFF0A6),
-        side: const BorderSide(
-          color: Colors.black12,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        side: const BorderSide(color: Colors.black12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
   }

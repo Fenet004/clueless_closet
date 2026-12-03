@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+
 import '../models/clothing_item.dart';
 import '../models/outfit_history.dart';
 import '../models/saved_outfit.dart';
@@ -27,16 +28,10 @@ class ClothingUpdated extends ClosetEvent {
   final ClothingItem oldItem;
   final ClothingItem updatedItem;
 
-  const ClothingUpdated({
-    required this.oldItem,
-    required this.updatedItem,
-  });
+  const ClothingUpdated({required this.oldItem, required this.updatedItem});
 
   @override
-  List<Object?> get props => [
-    oldItem,
-    updatedItem,
-  ];
+  List<Object?> get props => [oldItem, updatedItem];
 }
 
 class ClothingDeleted extends ClosetEvent {

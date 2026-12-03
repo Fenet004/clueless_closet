@@ -9,9 +9,7 @@ import 'picker_screen.dart';
 import 'wardrobe_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
-  const MainNavigationScreen({
-    super.key,
-  });
+  const MainNavigationScreen({super.key});
 
   @override
   State<MainNavigationScreen> createState() {
@@ -19,8 +17,7 @@ class MainNavigationScreen extends StatefulWidget {
   }
 }
 
-class _MainNavigationScreenState
-    extends State<MainNavigationScreen> {
+class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int currentIndex = 1;
 
   @override
@@ -34,8 +31,7 @@ class _MainNavigationScreenState
 
     return BlocListener<ClosetBloc, ClosetState>(
       listenWhen: (previous, current) {
-        return previous.errorMessage !=
-            current.errorMessage;
+        return previous.errorMessage != current.errorMessage;
       },
       listener: (context, state) {
         final message = state.errorMessage;
@@ -44,17 +40,11 @@ class _MainNavigationScreenState
           return;
         }
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message),
-          ),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
       },
       child: Scaffold(
-        body: IndexedStack(
-          index: currentIndex,
-          children: screens,
-        ),
+        body: IndexedStack(index: currentIndex, children: screens),
         bottomNavigationBar: NavigationBar(
           selectedIndex: currentIndex,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,

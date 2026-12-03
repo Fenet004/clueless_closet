@@ -27,10 +27,7 @@ class ClothingPicker extends StatelessWidget {
         color: Colors.white,
         shape: BoxShape.circle,
       ),
-      child: IconButton(
-        onPressed: onPressed,
-        icon: Icon(icon),
-      ),
+      child: IconButton(onPressed: onPressed, icon: Icon(icon)),
     );
   }
 
@@ -56,11 +53,9 @@ class ClothingPicker extends StatelessWidget {
       children: [
         _buildArrowButton(
           icon: Icons.chevron_left,
-          onPressed: enabled
-              ? onPrevious
-              : null,
+          onPressed: enabled ? onPrevious : null,
         ),
-        
+
         const SizedBox(width: 10),
 
         Expanded(
@@ -69,18 +64,14 @@ class ClothingPicker extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border.all(
-                color: Colors.black12,
-              ),
+              border: Border.all(color: Colors.black12),
               borderRadius: BorderRadius.circular(24),
             ),
             child: Column(
               children: [
                 Expanded(
                   child: AnimatedSwitcher(
-                    duration: const Duration(
-                      milliseconds: 180,
-                    ),
+                    duration: const Duration(milliseconds: 180),
                     child: _buildImage(),
                   ),
                 ),
@@ -88,9 +79,7 @@ class ClothingPicker extends StatelessWidget {
                 const SizedBox(height: 12),
 
                 AnimatedSwitcher(
-                  duration: const Duration(
-                    milliseconds: 180,
-                  ),
+                  duration: const Duration(milliseconds: 180),
                   child: Text(
                     item.name,
                     key: ValueKey(item.name),
@@ -109,10 +98,7 @@ class ClothingPicker extends StatelessWidget {
                 Text(
                   '${item.color} • ${item.style}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Colors.black54,
-                  ),
+                  style: const TextStyle(fontSize: 13, color: Colors.black54),
                 ),
               ],
             ),
@@ -123,9 +109,7 @@ class ClothingPicker extends StatelessWidget {
 
         _buildArrowButton(
           icon: Icons.chevron_right,
-          onPressed: enabled
-              ? onNext
-              : null,
+          onPressed: enabled ? onNext : null,
         ),
       ],
     );

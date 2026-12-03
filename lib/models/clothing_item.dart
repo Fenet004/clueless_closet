@@ -64,7 +64,7 @@ class ClothingItem {
       'category': category,
       'color': color,
       'imagePath': imagePath,
-      'isAssetImage': isAssetImage ? 1: 0,
+      'isAssetImage': isAssetImage ? 1 : 0,
       'style': style,
       'occasion': occasion,
       'season': season,

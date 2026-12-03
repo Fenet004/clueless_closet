@@ -21,28 +21,23 @@ class SelectionChips extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-          ),
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: options.map(
-            (option) {
-              return ChoiceChip(
-                label: Text(option),
-                selected: selectedValue == option,
-                onSelected: (selected) {
-                  if (selected) {
-                    onSelected(option);
-                  }
-                },
-              );
-            },
-          ).toList(),
+          children: options.map((option) {
+            return ChoiceChip(
+              label: Text(option),
+              selected: selectedValue == option,
+              onSelected: (selected) {
+                if (selected) {
+                  onSelected(option);
+                }
+              },
+            );
+          }).toList(),
         ),
       ],
     );

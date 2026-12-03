@@ -1,5 +1,6 @@
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
+
 import '../models/clothing_item.dart';
 import '../models/outfit_history.dart';
 import '../models/saved_outfit.dart';
@@ -22,30 +23,21 @@ class DatabaseService {
   Future<Database> _initializeDatabase() async {
     final databasePath = await getDatabasesPath();
 
-    final path = join(
-      databasePath,
-      'clueless_closet.db',
-    );
+    final path = join(databasePath, 'clueless_closet.db');
 
     return openDatabase(
       path,
       version: 5,
       onConfigure: (db) async {
-        await db.execute(
-          'PRAGMA foreign_keys = ON',
-        );
+        await db.execute('PRAGMA foreign_keys = ON');
       },
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
   }
 
-  Future<void> _createDatabase(
-    Database db,
-    int version,
-  ) async {
-    await db.execute(
-      ''' 
+  Future<void> _createDatabase(Database db, int version) async {
+    await db.execute(''' 
       CREATE TABLE clothing (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
@@ -60,11 +52,9 @@ class DatabaseService {
         rainSuitable INTEGER NOT NULL DEFAULT 0,
         waterResistant INTEGER NOT NULL DEFAULT 0
       )
-      ''',
-    );
+      ''');
 
-    await db.execute(
-      '''
+    await db.execute('''
       CREATE TABLE favorite_outfits (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         topId INTEGER NOT NULL,
@@ -84,11 +74,9 @@ class DatabaseService {
           REFERENCES clothing(id)
           ON DELETE CASCADE
       )
-      '''
-    );
+      ''');
 
-    await db.execute(
-      '''
+    await db.execute('''
       CREATE TABLE outfit_history(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         topId INTEGER NOT NULL,
@@ -109,8 +97,7 @@ class DatabaseService {
           REFERENCES clothing(id)
           ON DELETE CASCADE
       )
-      ''',
-    );
+      ''');
   }
 
   Future<void> _upgradeDatabase(
@@ -119,34 +106,27 @@ class DatabaseService {
     int newVersion,
   ) async {
     if (oldVersion < 2) {
-      await db.execute(
-        ''' 
+      await db.execute(''' 
           ALTER TABLE clothing
           ADD COLUMN style TEXT NOT NULL
           DEFAULT 'Casual'
-        ''',
-      );
+        ''');
 
-      await db.execute(
-        ''' 
+      await db.execute(''' 
           ALTER TABLE clothing
           ADD COLUMN occasion TEXT NOT NULL
           DEFAULT 'Everyday'
-        ''',
-      );
+        ''');
 
-      await db.execute(
-        '''  
+      await db.execute('''  
           ALTER TABLE clothing
           ADD COLUMN season TEXT NOT NULL
           DEFAULT 'All'
-        ''',
-      );
+        ''');
     }
 
     if (oldVersion < 3) {
-      await db.execute(
-        '''
+      await db.execute('''
         CREATE TABLE favorite_outfits (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           topId INTEGER NOT NULL,
@@ -166,13 +146,11 @@ class DatabaseService {
             REFERENCES clothing(id)
             ON DELETE CASCADE
         )
-        ''',
-      );
+        ''');
     }
 
     if (oldVersion < 4) {
-      await db.execute(
-        '''
+      await db.execute('''
         CREATE TABLE outfit_history (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           topId INTEGER NOT NULL,
@@ -193,34 +171,27 @@ class DatabaseService {
             REFERENCES clothing(id)
             ON DELETE CASCADE
         )
-        ''',
-      );
+        ''');
     }
 
     if (oldVersion < 5) {
-      await db.execute(
-        '''
+      await db.execute('''
         ALTER TABLE clothing
         ADD COLUMN warmthLevel INTEGER
         NOT NULL DEFAULT 3
-        ''',
-      );
+        ''');
 
-      await db.execute(
-        '''
+      await db.execute('''
         ALTER TABLE clothing
         ADD COLUMN rainSuitable INTEGER
         NOT NULL DEFAULT 0
-        ''',
-      );
+        ''');
 
-      await db.execute(
-        '''
+      await db.execute('''
         ALTER TABLE clothing
         ADD COLUMN waterResistant INTEGER
         NOT NULL DEFAULT 0
-        ''',
-      );
+        ''');
     }
   }
 
@@ -238,23 +209,14 @@ class DatabaseService {
   Future<List<ClothingItem>> getAllClothing() async {
     final db = await database;
 
-    final maps = await db.query(
-      'clothing',
-      orderBy: 'id ASC',
-    );
+    final maps = await db.query('clothing', orderBy: 'id ASC');
 
-    return maps
-        .map(
-          (map) => ClothingItem.fromMap(map),
-        )
-        .toList();
+    return maps.map((map) => ClothingItem.fromMap(map)).toList();
   }
 
   Future<void> updateClothing(ClothingItem item) async {
     if (item.id == null) {
-      throw ArgumentError(
-        'Cannot update clothing without an id.',
-      );
+      throw ArgumentError('Cannot update clothing without an id.');
     }
 
     final db = await database;
@@ -262,12 +224,7 @@ class DatabaseService {
 
     map.remove('id');
 
-    await db.update(
-      'clothing',
-      map,
-      where: 'id = ?',
-      whereArgs: [item.id],
-    );
+    await db.update('clothing', map, where: 'id = ?', whereArgs: [item.id]);
   }
 
   Future<void> deleteClothing(int id) async {
@@ -286,11 +243,7 @@ class DatabaseService {
         whereArgs: [id, id, id],
       );
 
-      await txn.delete(
-        'clothing',
-        where: 'id = ?',
-        whereArgs: [id],
-      );
+      await txn.delete('clothing', where: 'id = ?', whereArgs: [id]);
     });
   }
 
@@ -308,26 +261,15 @@ class DatabaseService {
   Future<List<SavedOutfit>> getFavoriteOutfits() async {
     final db = await database;
 
-    final maps = await db.query(
-      'favorite_outfits',
-      orderBy: 'id DESC',
-    );
+    final maps = await db.query('favorite_outfits', orderBy: 'id DESC');
 
-    return maps
-        .map(
-          (map) => SavedOutfit.fromMap(map),
-        )
-        .toList();
+    return maps.map((map) => SavedOutfit.fromMap(map)).toList();
   }
 
   Future<void> deleteFavoriteOutfit(int id) async {
     final db = await database;
 
-    await db.delete(
-      'favorite_outfits',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    await db.delete('favorite_outfits', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<bool> isFavoriteOutfit(int topId, int bottomId, int shoeId) async {
@@ -349,10 +291,7 @@ class DatabaseService {
     final map = history.toMap();
     map.remove('id');
 
-    final id = await db.insert(
-      'outfit_history',
-      map,
-    );
+    final id = await db.insert('outfit_history', map);
 
     return history.copyWith(id: id);
   }
@@ -360,25 +299,14 @@ class DatabaseService {
   Future<List<OutfitHistory>> getOutfitHistory() async {
     final db = await database;
 
-    final maps = await db.query(
-      'outfit_history',
-      orderBy: 'wornAt DESC',
-    );
+    final maps = await db.query('outfit_history', orderBy: 'wornAt DESC');
 
-    return maps
-        .map(
-          (map) => OutfitHistory.fromMap(map),
-        )
-        .toList();
+    return maps.map((map) => OutfitHistory.fromMap(map)).toList();
   }
 
   Future<void> deleteOutfitHistory(int id) async {
     final db = await database;
 
-    await db.delete(
-      'outfit_history',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    await db.delete('outfit_history', where: 'id = ?', whereArgs: [id]);
   }
 }

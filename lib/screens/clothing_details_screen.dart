@@ -1,22 +1,19 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
+
 import '../models/clothing_item.dart';
 import 'edit_clothing_screen.dart';
 
 class ClothingDetailsScreen extends StatelessWidget {
   final ClothingItem item;
 
-  const ClothingDetailsScreen({
-    super.key,
-    required this.item,
-  });
+  const ClothingDetailsScreen({super.key, required this.item});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(item.name),
-      ),
+      appBar: AppBar(title: Text(item.name)),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -24,14 +21,8 @@ class ClothingDetailsScreen extends StatelessWidget {
           children: [
             Expanded(
               child: item.isAssetImage
-                  ? Image.asset(
-                      item.imagePath,
-                      fit: BoxFit.contain,
-                    )
-                  : Image.file(
-                      File(item.imagePath),
-                      fit: BoxFit.contain,
-                    ),
+                  ? Image.asset(item.imagePath, fit: BoxFit.contain)
+                  : Image.file(File(item.imagePath), fit: BoxFit.contain),
             ),
 
             const SizedBox(height: 24),
@@ -39,10 +30,7 @@ class ClothingDetailsScreen extends StatelessWidget {
             Text(
               item.name,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 8),
@@ -56,23 +44,10 @@ class ClothingDetailsScreen extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                Chip(
-                  label: Text(
-                    'Warmth ${item.warmthLevel}/5',
-                  ),
-                ),
-                if (item.rainSuitable)
-                  const Chip(
-                    label: Text(
-                      'Rain suitable',
-                    ),
-                  ),
+                Chip(label: Text('Warmth ${item.warmthLevel}/5')),
+                if (item.rainSuitable) const Chip(label: Text('Rain suitable')),
                 if (item.waterResistant)
-                  const Chip(
-                    label: Text(
-                      'Water resistant',
-                    ),
-                  ),
+                  const Chip(label: Text('Water resistant')),
               ],
             ),
 
@@ -80,18 +55,16 @@ class ClothingDetailsScreen extends StatelessWidget {
 
             ElevatedButton.icon(
               onPressed: () async {
-                final ClothingItem? updatedItem = 
+                final ClothingItem? updatedItem =
                     await Navigator.push<ClothingItem>(
                       context,
                       MaterialPageRoute(
                         builder: (context) {
-                          return EditClothingScreen(
-                            item: item,
-                          );
+                          return EditClothingScreen(item: item);
                         },
                       ),
                     );
-                
+
                 if (updatedItem == null) {
                   return;
                 }

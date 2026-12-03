@@ -1,16 +1,15 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../models/clothing_item.dart';
 import '../services/image_storage_service.dart';
 
 class EditClothingScreen extends StatefulWidget {
   final ClothingItem item;
 
-  const EditClothingScreen({
-    super.key,
-    required this.item,
-  });
+  const EditClothingScreen({super.key, required this.item});
 
   @override
   State<EditClothingScreen> createState() => _EditClothingScreenState();
@@ -32,11 +31,7 @@ class _EditClothingScreenState extends State<EditClothingScreen> {
 
   bool isSaving = false;
 
-  final List<String> categories = [
-    'Top',
-    'Bottom',
-    'Shoes',
-  ];
+  final List<String> categories = ['Top', 'Bottom', 'Shoes'];
 
   final List<String> colors = [
     'Black',
@@ -53,9 +48,7 @@ class _EditClothingScreenState extends State<EditClothingScreen> {
   void initState() {
     super.initState();
 
-    _nameController = TextEditingController(
-      text: widget.item.name,
-    );
+    _nameController = TextEditingController(text: widget.item.name);
 
     selectedCategory = widget.item.category;
     selectedColor = widget.item.color;
@@ -115,7 +108,7 @@ class _EditClothingScreenState extends State<EditClothingScreen> {
                 },
               ),
             ],
-          )
+          ),
         );
       },
     );
@@ -137,7 +130,7 @@ class _EditClothingScreenState extends State<EditClothingScreen> {
     try {
       String imagePath = widget.item.imagePath;
       bool isAssetImage = widget.item.isAssetImage;
-      
+
       if (selectedImage != null) {
         imagePath = await _imageStorageService.saveImage(selectedImage!.path);
         isAssetImage = false;
@@ -169,11 +162,7 @@ class _EditClothingScreenState extends State<EditClothingScreen> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Could not save the new image.',
-          ),
-        ),
+        const SnackBar(content: Text('Could not save the new image.')),
       );
     }
   }
@@ -200,25 +189,14 @@ class _EditClothingScreenState extends State<EditClothingScreen> {
     Widget imageWidget;
 
     if (selectedImage != null) {
-      imageWidget = Image.file(
-        File(selectedImage!.path),
-        fit: BoxFit.cover,
-      );
+      imageWidget = Image.file(File(selectedImage!.path), fit: BoxFit.cover);
     } else if (widget.item.isAssetImage) {
-      imageWidget = Image.asset(
-        widget.item.imagePath,
-        fit: BoxFit.cover,
-      );
+      imageWidget = Image.asset(widget.item.imagePath, fit: BoxFit.cover);
     } else {
-      imageWidget = Image.file(
-        File(widget.item.imagePath),
-        fit: BoxFit.cover,
-      );
+      imageWidget = Image.file(File(widget.item.imagePath), fit: BoxFit.cover);
     }
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Edit Clothing'),
-      ),
+      appBar: AppBar(title: const Text('Edit Clothing')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Form(
@@ -227,9 +205,7 @@ class _EditClothingScreenState extends State<EditClothingScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               GestureDetector(
-                onTap: isSaving
-                    ? null
-                    : showImageSourceOptions,
+                onTap: isSaving ? null : showImageSourceOptions,
                 child: SizedBox(
                   width: double.infinity,
                   height: 220,
@@ -294,10 +270,7 @@ class _EditClothingScreenState extends State<EditClothingScreen> {
                   border: OutlineInputBorder(),
                 ),
                 items: colors.map((color) {
-                  return DropdownMenuItem(
-                    value: color,
-                    child: Text(color),
-                  );
+                  return DropdownMenuItem(value: color, child: Text(color));
                 }).toList(),
                 onChanged: isSaving
                     ? null
@@ -316,10 +289,7 @@ class _EditClothingScreenState extends State<EditClothingScreen> {
 
               const Text(
                 'Warmth Level',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
 
               Slider(
@@ -337,18 +307,14 @@ class _EditClothingScreenState extends State<EditClothingScreen> {
                       },
               ),
 
-              Text(
-                _warmthLabel(warmthLevel),
-              ),
+              Text(_warmthLabel(warmthLevel)),
 
               const SizedBox(height: 12),
 
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Suitable for rain'),
-                subtitle: const Text(
-                  'Comfortable to wear in rainy conditions',
-                ),
+                subtitle: const Text('Comfortable to wear in rainy conditions'),
                 value: rainSuitable,
                 onChanged: isSaving
                     ? null
@@ -378,16 +344,12 @@ class _EditClothingScreenState extends State<EditClothingScreen> {
               const SizedBox(height: 24),
 
               ElevatedButton(
-                onPressed: isSaving
-                    ? null
-                    : saveChanges,
+                onPressed: isSaving ? null : saveChanges,
                 child: isSaving
                     ? const SizedBox(
                         width: 22,
                         height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                        ),
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Text('SAVE CHANGES'),
               ),

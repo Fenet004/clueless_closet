@@ -1,6 +1,8 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../models/clothing_item.dart';
 import '../services/image_storage_service.dart';
 
@@ -16,7 +18,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
   final TextEditingController _nameController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
   final ImageStorageService _imageStorageService = ImageStorageService();
-  
+
   XFile? selectedImage;
   String? selectedCategory;
   String? selectedColor;
@@ -28,11 +30,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
   bool rainSuitable = false;
   bool waterResistant = false;
 
-  final List<String> categories = [
-    'Top',
-    'Bottom',
-    'Shoes',
-  ];
+  final List<String> categories = ['Top', 'Bottom', 'Shoes'];
 
   final List<String> colors = [
     'Black',
@@ -45,12 +43,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
     'Khaki',
   ];
 
-  final List<String> styles = [
-    'Casual',
-    'Formal',
-    'Sport',
-    'Streetwear',
-  ];
+  final List<String> styles = ['Casual', 'Formal', 'Sport', 'Streetwear'];
 
   final List<String> occasions = [
     'Everyday',
@@ -61,13 +54,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
     'Formal',
   ];
 
-  final List<String> seasons = [
-    'All',
-    'Summer', 
-    'Winter',
-    'Spring',
-    'Fall',
-  ];
+  final List<String> seasons = ['All', 'Summer', 'Winter', 'Spring', 'Fall'];
 
   @override
   void dispose() {
@@ -82,11 +69,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
 
     if (selectedImage == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Please select a clothing image',
-          ),
-        ),
+        const SnackBar(content: Text('Please select a clothing image')),
       );
 
       return;
@@ -95,7 +78,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
     final permanentImagePath = await _imageStorageService.saveImage(
       selectedImage!.path,
     );
-    
+
     final newItem = ClothingItem(
       name: _nameController.text.trim(),
       category: selectedCategory!,
@@ -118,7 +101,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
   }
 
   Future<void> pickImage(ImageSource source) async {
-    try{
+    try {
       final XFile? image = await _imagePicker.pickImage(
         source: source,
         maxWidth: 1200,
@@ -140,13 +123,10 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Could not access the image. Please try again.',
-          ),
+          content: Text('Could not access the image. Please try again.'),
         ),
       );
     }
-    
   }
 
   void showImageSourceOptions() {
@@ -193,7 +173,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
         return 'Warm';
       case 5:
         return 'Very warm';
-      default: 
+      default:
         return 'Medium';
     }
   }
@@ -201,9 +181,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Add Clothing'),
-      ),
+      appBar: AppBar(title: const Text('Add Clothing')),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Form(
@@ -216,19 +194,14 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
                   width: double.infinity,
                   height: 220,
                   decoration: BoxDecoration(
-                    border: Border.all(
-                      color: Colors.grey,
-                    ),
+                    border: Border.all(color: Colors.grey),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: selectedImage == null
                       ? const Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              Icons.add_a_photo_outlined,
-                              size: 52
-                            ),
+                            Icon(Icons.add_a_photo_outlined, size: 52),
                             SizedBox(height: 12),
                             Text(
                               'Add clothing photo',
@@ -238,9 +211,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
                               ),
                             ),
                             SizedBox(height: 6),
-                            Text(
-                              'Take a photo or choose from gallery',
-                            ),
+                            Text('Take a photo or choose from gallery'),
                           ],
                         )
                       : Stack(
@@ -256,11 +227,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
                             Positioned(
                               top: 8,
                               right: 8,
-                              child: CircleAvatar(
-                                child: Icon(
-                                  Icons.edit,
-                                ),
-                              ),
+                              child: CircleAvatar(child: Icon(Icons.edit)),
                             ),
                           ],
                         ),
@@ -322,10 +289,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
                   border: OutlineInputBorder(),
                 ),
                 items: colors.map((color) {
-                  return DropdownMenuItem(
-                    value: color,
-                    child: Text(color),
-                  );
+                  return DropdownMenuItem(value: color, child: Text(color));
                 }).toList(),
                 onChanged: (value) {
                   setState(() {
@@ -350,10 +314,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
                   border: OutlineInputBorder(),
                 ),
                 items: styles.map((style) {
-                  return DropdownMenuItem(
-                    value: style,
-                    child: Text(style),
-                  );
+                  return DropdownMenuItem(value: style, child: Text(style));
                 }).toList(),
                 onChanged: (value) {
                   setState(() {
@@ -406,10 +367,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
                   border: OutlineInputBorder(),
                 ),
                 items: seasons.map((season) {
-                  return DropdownMenuItem(
-                    value: season,
-                    child: Text(season),
-                  );
+                  return DropdownMenuItem(value: season, child: Text(season));
                 }).toList(),
                 onChanged: (value) {
                   setState(() {
@@ -429,10 +387,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
 
               const Text(
                 'Warmth Level',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
 
               Slider(
@@ -445,21 +400,15 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
                   setState(() {
                     warmthLevel = value.round();
                   });
-                }
+                },
               ),
 
-              Text(
-                _warmthLabel(warmthLevel),
-              ),
+              Text(_warmthLabel(warmthLevel)),
 
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text(
-                  'Suitable for rain',
-                ),
-                subtitle: const Text(
-                  'Comfortable to wear in rainy conditions',
-                ),
+                title: const Text('Suitable for rain'),
+                subtitle: const Text('Comfortable to wear in rainy conditions'),
                 value: rainSuitable,
                 onChanged: (value) {
                   setState(() {
@@ -470,9 +419,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
 
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text(
-                  'Water resistant',
-                ),
+                title: const Text('Water resistant'),
                 subtitle: const Text(
                   'The item can resist light water exposure',
                 ),

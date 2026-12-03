@@ -11,16 +11,10 @@ import 'add_clothing_screen.dart';
 import 'clothing_details_screen.dart';
 
 class WardrobeScreen extends StatelessWidget {
-  const WardrobeScreen({
-    super.key,
-  });
+  const WardrobeScreen({super.key});
 
-  Future<void> _addClothing(
-    BuildContext context,
-  ) async {
-    final ClothingItem? newItem =
-        await Navigator.push<
-            ClothingItem>(
+  Future<void> _addClothing(BuildContext context) async {
+    final ClothingItem? newItem = await Navigator.push<ClothingItem>(
       context,
       MaterialPageRoute(
         builder: (context) {
@@ -37,26 +31,18 @@ class WardrobeScreen extends StatelessWidget {
       return;
     }
 
-    context.read<ClosetBloc>().add(
-          ClothingAdded(
-            newItem,
-          ),
-        );
+    context.read<ClosetBloc>().add(ClothingAdded(newItem));
   }
 
-  Future<void>
-      _openClothingDetails(
+  Future<void> _openClothingDetails(
     BuildContext context,
     ClothingItem item,
   ) async {
-    final result =
-        await Navigator.push(
+    final result = await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) {
-          return ClothingDetailsScreen(
-            item: item,
-          );
+          return ClothingDetailsScreen(item: item);
         },
       ),
     );
@@ -70,82 +56,48 @@ class WardrobeScreen extends StatelessWidget {
     }
 
     if (result == 'delete') {
-      context.read<ClosetBloc>().add(
-            ClothingDeleted(
-              item,
-            ),
-          );
+      context.read<ClosetBloc>().add(ClothingDeleted(item));
 
       return;
     }
 
     if (result is ClothingItem) {
       context.read<ClosetBloc>().add(
-            ClothingUpdated(
-              oldItem: item,
-              updatedItem: result,
-            ),
-          );
+        ClothingUpdated(oldItem: item, updatedItem: result),
+      );
     }
   }
 
-  Widget _buildEmptyState(
-    BuildContext context,
-  ) {
+  Widget _buildEmptyState(BuildContext context) {
     return Center(
       child: Padding(
-        padding:
-            const EdgeInsets.all(
-          32,
-        ),
+        padding: const EdgeInsets.all(32),
         child: Column(
-          mainAxisAlignment:
-              MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Icon(
-              Icons
-                  .checkroom_outlined,
+              Icons.checkroom_outlined,
               size: 64,
               color: Colors.black38,
             ),
-            const SizedBox(
-              height: 20,
-            ),
+            const SizedBox(height: 20),
             const Text(
               'Your closet is empty',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight:
-                    FontWeight.w700,
-              ),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
             ),
-            const SizedBox(
-              height: 8,
-            ),
+            const SizedBox(height: 8),
             const Text(
               'Start by adding a few pieces you love.',
-              textAlign:
-                  TextAlign.center,
-              style: TextStyle(
-                color:
-                    Colors.black54,
-              ),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.black54),
             ),
-            const SizedBox(
-              height: 24,
-            ),
+            const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: () {
-                _addClothing(
-                  context,
-                );
+                _addClothing(context);
               },
-              icon: const Icon(
-                Icons.add,
-              ),
-              label: const Text(
-                'ADD ITEM',
-              ),
+              icon: const Icon(Icons.add),
+              label: const Text('ADD ITEM'),
             ),
           ],
         ),
@@ -153,81 +105,39 @@ class WardrobeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildClothingCard(
-    BuildContext context,
-    ClothingItem item,
-  ) {
+  Widget _buildClothingCard(BuildContext context, ClothingItem item) {
     return Card(
-      clipBehavior:
-          Clip.antiAlias,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
-          _openClothingDetails(
-            context,
-            item,
-          );
+          _openClothingDetails(context, item);
         },
         child: Padding(
-          padding:
-              const EdgeInsets.all(
-            12,
-          ),
+          padding: const EdgeInsets.all(12),
           child: Column(
             children: [
               Expanded(
-                child:
-                    item.isAssetImage
-                        ? Image.asset(
-                            item
-                                .imagePath,
-                            fit:
-                                BoxFit
-                                    .contain,
-                          )
-                        : Image.file(
-                            File(
-                              item
-                                  .imagePath,
-                            ),
-                            fit:
-                                BoxFit
-                                    .contain,
-                          ),
+                child: item.isAssetImage
+                    ? Image.asset(item.imagePath, fit: BoxFit.contain)
+                    : Image.file(File(item.imagePath), fit: BoxFit.contain),
               ),
 
-              const SizedBox(
-                height: 12,
-              ),
+              const SizedBox(height: 12),
 
               Text(
                 item.name,
-                textAlign:
-                    TextAlign.center,
+                textAlign: TextAlign.center,
                 maxLines: 1,
-                overflow:
-                    TextOverflow
-                        .ellipsis,
-                style:
-                    const TextStyle(
-                  fontWeight:
-                      FontWeight.w700,
-                ),
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
 
-              const SizedBox(
-                height: 4,
-              ),
+              const SizedBox(height: 4),
 
               Text(
                 '${item.color} • ${item.category}',
-                textAlign:
-                    TextAlign.center,
-                style:
-                    const TextStyle(
-                  fontSize: 12,
-                  color:
-                      Colors.black54,
-                ),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12, color: Colors.black54),
               ),
             ],
           ),
@@ -238,32 +148,18 @@ class WardrobeScreen extends StatelessWidget {
 
   Widget _buildWardrobe(
     BuildContext context,
-    List<ClothingItem>
-        clothingItems,
+    List<ClothingItem> clothingItems,
   ) {
     return Column(
       children: [
         Padding(
-          padding:
-              const EdgeInsets
-                  .fromLTRB(
-            16,
-            8,
-            16,
-            12,
-          ),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Row(
-            mainAxisAlignment:
-                MainAxisAlignment
-                    .spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 '${clothingItems.length} items',
-                style:
-                    const TextStyle(
-                  color:
-                      Colors.black54,
-                ),
+                style: const TextStyle(color: Colors.black54),
               ),
             ],
           ),
@@ -271,35 +167,18 @@ class WardrobeScreen extends StatelessWidget {
 
         Expanded(
           child: GridView.builder(
-            padding:
-                const EdgeInsets
-                    .fromLTRB(
-              16,
-              0,
-              16,
-              100,
-            ),
-            itemCount:
-                clothingItems.length,
-            gridDelegate:
-                const SliverGridDelegateWithFixedCrossAxisCount(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+            itemCount: clothingItems.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              crossAxisSpacing:
-                  12,
+              crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio:
-                  0.72,
+              childAspectRatio: 0.72,
             ),
-            itemBuilder:
-                (context, index) {
-              final item =
-                  clothingItems[
-                      index];
+            itemBuilder: (context, index) {
+              final item = clothingItems[index];
 
-              return _buildClothingCard(
-                context,
-                item,
-              );
+              return _buildClothingCard(context, item);
             },
           ),
         ),
@@ -308,59 +187,32 @@ class WardrobeScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
+  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'My Closet',
-        ),
-      ),
+      appBar: AppBar(title: const Text('My Closet')),
 
-      body: BlocBuilder<
-          ClosetBloc,
-          ClosetState>(
-        builder:
-            (context, state) {
+      body: BlocBuilder<ClosetBloc, ClosetState>(
+        builder: (context, state) {
           if (state.isLoading) {
-            return const Center(
-              child:
-                  CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
-          final clothingItems =
-              state.wardrobe;
+          final clothingItems = state.wardrobe;
 
-          if (clothingItems
-              .isEmpty) {
-            return _buildEmptyState(
-              context,
-            );
+          if (clothingItems.isEmpty) {
+            return _buildEmptyState(context);
           }
 
-          return _buildWardrobe(
-            context,
-            clothingItems,
-          );
+          return _buildWardrobe(context, clothingItems);
         },
       ),
 
-      floatingActionButton:
-          FloatingActionButton
-              .extended(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          _addClothing(
-            context,
-          );
+          _addClothing(context);
         },
-        icon: const Icon(
-          Icons.add,
-        ),
-        label: const Text(
-          'Add item',
-        ),
+        icon: const Icon(Icons.add),
+        label: const Text('Add item'),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../services/database_service.dart';
 import '../services/image_storage_service.dart';
 import 'closet_event.dart';
@@ -8,10 +9,8 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
   final DatabaseService databaseService;
   final ImageStorageService imageStorageService;
 
-  ClosetBloc({
-    required this.databaseService,
-    required this.imageStorageService,
-  }) : super(const ClosetState()) {
+  ClosetBloc({required this.databaseService, required this.imageStorageService})
+    : super(const ClosetState()) {
     on<ClosetStarted>(_onClosetStarted);
     on<ClothingAdded>(_onClothingAdded);
     on<ClothingUpdated>(_onClothingUpdated);
@@ -26,12 +25,7 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
     ClosetStarted event,
     Emitter<ClosetState> emit,
   ) async {
-    emit(
-      state.copyWith(
-        isLoading: true,
-        clearError: true,
-      ),
-    );
+    emit(state.copyWith(isLoading: true, clearError: true));
 
     try {
       final wardrobe = await databaseService.getAllClothing();
@@ -63,22 +57,15 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
   ) async {
     try {
       final savedItem = await databaseService.insertClothing(event.item);
-      
+
       emit(
         state.copyWith(
-          wardrobe: [
-            ...state.wardrobe,
-            savedItem,
-          ],
+          wardrobe: [...state.wardrobe, savedItem],
           clearError: true,
         ),
       );
     } catch (e) {
-      emit(
-        state.copyWith(
-          errorMessage: 'Could not add clothing.',
-        ),
-      );
+      emit(state.copyWith(errorMessage: 'Could not add clothing.'));
     }
   }
 
@@ -96,9 +83,8 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
       if (imageChanged && !oldItem.isAssetImage) {
         await imageStorageService.deleteImage(oldItem.imagePath);
       }
-      
-      final updatedWardrobe = 
-          state.wardrobe.map((item) {
+
+      final updatedWardrobe = state.wardrobe.map((item) {
         if (item.id == updatedItem.id) {
           return updatedItem;
         }
@@ -106,25 +92,14 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
         return item;
       }).toList();
 
-      emit(
-        state.copyWith(
-          wardrobe: updatedWardrobe,
-          clearError: true,
-        ),
-      );
+      emit(state.copyWith(wardrobe: updatedWardrobe, clearError: true));
     } catch (e) {
       if (imageChanged && !updatedItem.isAssetImage) {
         try {
           await imageStorageService.deleteImage(updatedItem.imagePath);
-        } catch (_) {
-
-        }
+        } catch (_) {}
       }
-      emit(
-        state.copyWith(
-          errorMessage: 'Could not update clothing.',
-        ),
-      );
+      emit(state.copyWith(errorMessage: 'Could not update clothing.'));
     }
   }
 
@@ -143,8 +118,7 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
         await imageStorageService.deleteImage(item.imagePath);
       }
 
-      final updatedWardrobe =
-          state.wardrobe.where((current) {
+      final updatedWardrobe = state.wardrobe.where((current) {
         return current.id != item.id;
       }).toList();
 
@@ -169,11 +143,7 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
         ),
       );
     } catch (e) {
-      emit(
-        state.copyWith(
-          errorMessage: 'Could not delete clothing.',
-        ),
-      );
+      emit(state.copyWith(errorMessage: 'Could not delete clothing.'));
     }
   }
 
@@ -190,9 +160,7 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
 
       if (alreadySaved) {
         emit(
-          state.copyWith(
-            errorMessage: 'This outfit is already in favorites.',
-          ),
+          state.copyWith(errorMessage: 'This outfit is already in favorites.'),
         );
 
         return;
@@ -202,19 +170,12 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
 
       emit(
         state.copyWith(
-          favorites: [
-            saved,
-            ...state.favorites,
-          ],
+          favorites: [saved, ...state.favorites],
           clearError: true,
         ),
       );
     } catch (e) {
-      emit(
-        state.copyWith(
-          errorMessage: 'Could not save favorite.',
-        ),
-      );
+      emit(state.copyWith(errorMessage: 'Could not save favorite.'));
     }
   }
 
@@ -231,18 +192,9 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
         return favorite.id != event.outfit.id;
       }).toList();
 
-      emit(
-        state.copyWith(
-          favorites: updatedFavorites,
-          clearError: true,
-        ),
-      );
+      emit(state.copyWith(favorites: updatedFavorites, clearError: true));
     } catch (e) {
-      emit(
-        state.copyWith(
-          errorMessage: 'Could not delete favorite.',
-        ),
-      );
+      emit(state.copyWith(errorMessage: 'Could not delete favorite.'));
     }
   }
 
@@ -254,20 +206,10 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
       final saved = await databaseService.insertOutfitHistory(event.history);
 
       emit(
-        state.copyWith(
-          history: [
-            saved,
-            ...state.history,
-          ],
-          clearError: true,
-        ),
+        state.copyWith(history: [saved, ...state.history], clearError: true),
       );
     } catch (e) {
-      emit(
-        state.copyWith(
-          errorMessage: 'Could not save outfit history.',
-        ),
-      );
+      emit(state.copyWith(errorMessage: 'Could not save outfit history.'));
     }
   }
 
@@ -284,18 +226,9 @@ class ClosetBloc extends Bloc<ClosetEvent, ClosetState> {
         return history.id != event.history.id;
       }).toList();
 
-      emit(
-        state.copyWith(
-          history: updatedHistory,
-          clearError: true,
-        ),
-      );
+      emit(state.copyWith(history: updatedHistory, clearError: true));
     } catch (e) {
-      emit(
-        state.copyWith(
-          errorMessage: 'Could not delete history item.',
-        ),
-      );
+      emit(state.copyWith(errorMessage: 'Could not delete history item.'));
     }
   }
 }

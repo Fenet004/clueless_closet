@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+
 import '../models/clothing_item.dart';
 import '../models/outfit_history.dart';
 import '../models/saved_outfit.dart';
@@ -15,7 +16,7 @@ class ClosetState extends Equatable {
     this.favorites = const [],
     this.history = const [],
     this.isLoading = false,
-    this.errorMessage, 
+    this.errorMessage,
   });
 
   ClosetState copyWith({
@@ -41,6 +42,6 @@ class ClosetState extends Equatable {
     favorites,
     history,
     isLoading,
-    errorMessage
+    errorMessage,
   ];
 }

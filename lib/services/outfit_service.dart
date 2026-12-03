@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import '../models/clothing_item.dart';
 import '../models/outfit.dart';
 import '../models/outfit_history.dart';
@@ -34,7 +35,9 @@ class OutfitService {
       season: season,
     );
 
-    if (matchingTops.isEmpty || matchingBottoms.isEmpty || matchingShoes.isEmpty) {
+    if (matchingTops.isEmpty ||
+        matchingBottoms.isEmpty ||
+        matchingShoes.isEmpty) {
       return null;
     }
 
@@ -44,7 +47,7 @@ class OutfitService {
       for (final bottom in matchingBottoms) {
         for (final shoe in matchingShoes) {
           final score = calculateScore(
-            top, 
+            top,
             bottom,
             shoe,
             occasion,
@@ -69,17 +72,13 @@ class OutfitService {
       return null;
     }
 
-    candidates.sort(
-      (a, b) => b.score.compareTo(a.score),
-    );
+    candidates.sort((a, b) => b.score.compareTo(a.score));
 
     final bestScore = candidates.first.score;
 
-    final strongCandidates = candidates.where(
-      (outfit) {
-        return outfit.score >= bestScore - 10;
-      },
-    ).toList();
+    final strongCandidates = candidates.where((outfit) {
+      return outfit.score >= bestScore - 10;
+    }).toList();
 
     strongCandidates.shuffle(_random);
 
@@ -101,20 +100,11 @@ class OutfitService {
   ) {
     int score = 25;
 
-    score += _colorCompatibility(
-      top.color,
-      bottom.color,
-    );
+    score += _colorCompatibility(top.color, bottom.color);
 
-    score += _colorCompatibility(
-      bottom.color,
-      shoes.color,
-    );
+    score += _colorCompatibility(bottom.color, shoes.color);
 
-    score += _colorCompatibility(
-      top.color,
-      shoes.color,
-    );
+    score += _colorCompatibility(top.color, shoes.color);
 
     if (top.style == bottom.style) {
       score += 8;
@@ -149,10 +139,7 @@ class OutfitService {
     return score.clamp(0, 100);
   }
 
-  int _colorCompatibility(
-    String color1,
-    String color2,
-  ) {
+  int _colorCompatibility(String color1, String color2) {
     final first = color1.toLowerCase();
     final second = color2.toLowerCase();
 
@@ -160,13 +147,7 @@ class OutfitService {
       return 10;
     }
 
-    final neutralColors = {
-      'black',
-      'white',
-      'gray',
-      'brown',
-      'khaki',
-    };
+    final neutralColors = {'black', 'white', 'gray', 'brown', 'khaki'};
 
     if (neutralColors.contains(first) || neutralColors.contains(second)) {
       return 12;
@@ -194,16 +175,10 @@ class OutfitService {
     return 3;
   }
 
-  int _weatherCompatibility(
-    ClothingItem item,
-    WeatherInfo weather,
-  ) {
+  int _weatherCompatibility(ClothingItem item, WeatherInfo weather) {
     int score = 0;
 
-    score += _temperatureCompatibility(
-      item.warmthLevel,
-      weather.temperature,
-    );
+    score += _temperatureCompatibility(item.warmthLevel, weather.temperature);
 
     if (weather.isRainy) {
       if (item.rainSuitable) {
@@ -224,10 +199,7 @@ class OutfitService {
     return score;
   }
 
-  int _temperatureCompatibility(
-    int warmthLevel,
-    double temperature,
-  ) {
+  int _temperatureCompatibility(int warmthLevel, double temperature) {
     int idealWarmth;
 
     if (temperature >= 28) {
@@ -251,7 +223,7 @@ class OutfitService {
         return 5;
       case 2:
         return 0;
-      default: 
+      default:
         return -8;
     }
   }
@@ -263,14 +235,11 @@ class OutfitService {
   }) {
     final matches = items.where((item) {
       final occasionMatches =
-          item.occasion == occasion ||
-          item.occasion == 'Everyday';
-      
-      final seasonMatches = 
-          season == 'All' ||
-          item.season == season ||
-          item.season == 'All';
-      
+          item.occasion == occasion || item.occasion == 'Everyday';
+
+      final seasonMatches =
+          season == 'All' || item.season == season || item.season == 'All';
+
       return occasionMatches && seasonMatches;
     }).toList();
 
@@ -281,10 +250,7 @@ class OutfitService {
     return matches;
   }
 
-  int _occasionCompatibility(
-    String itemOccasion,
-    String targetOccasion,
-  ) {
+  int _occasionCompatibility(String itemOccasion, String targetOccasion) {
     if (itemOccasion == targetOccasion) {
       return 10;
     }
@@ -317,10 +283,7 @@ class OutfitService {
       return 4;
     }
 
-    final badPairs = {
-      'Winter-Summer',
-      'Summer-Winter',
-    };
+    final badPairs = {'Winter-Summer', 'Summer-Winter'};
 
     final pair = '$itemSeason-$targetSeason';
 
@@ -379,7 +342,7 @@ class OutfitService {
       }
 
       if (sameShoes && daysAgo <= 1) {
-        penalty +=3;
+        penalty += 3;
       }
     }
 
@@ -387,17 +350,9 @@ class OutfitService {
   }
 
   int _daysBetween(DateTime first, DateTime second) {
-    final firstDate = DateTime(
-      first.year,
-      first.month,
-      first.day
-    );
+    final firstDate = DateTime(first.year, first.month, first.day);
 
-    final secondDate = DateTime(
-      second.year,
-      second.month,
-      second.day,
-    );
+    final secondDate = DateTime(second.year, second.month, second.day);
 
     return firstDate.difference(secondDate).inDays;
   }

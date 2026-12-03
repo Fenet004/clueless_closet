@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'bloc/closet_bloc.dart';
 import 'bloc/closet_event.dart';
 import 'screens/main_navigation_screen.dart';
@@ -32,4 +33,3 @@ class CluelessClosetApp extends StatelessWidget {
     );
   }
 }
-

@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
@@ -7,33 +8,22 @@ class ImageStorageService {
     final originalFile = File(originalPath);
 
     if (!await originalFile.exists()) {
-      throw FileSystemException(
-        'Selected image does not exist.',
-        originalPath,
-      );
+      throw FileSystemException('Selected image does not exist.', originalPath);
     }
 
     final directory = await getApplicationDocumentsDirectory();
 
     final imageDirectory = Directory(
-      path.join(
-        directory.path,
-        'clothing_images',
-      ),
+      path.join(directory.path, 'clothing_images'),
     );
 
     if (!await imageDirectory.exists()) {
-      await imageDirectory.create(
-        recursive: true,
-      );
+      await imageDirectory.create(recursive: true);
     }
 
     final extension = path.extension(originalPath);
     final fileName = '${DateTime.now().microsecondsSinceEpoch}$extension';
-    final permanentPath = path.join(
-      imageDirectory.path,
-      fileName,
-    );
+    final permanentPath = path.join(imageDirectory.path, fileName);
 
     final savedFile = await originalFile.copy(permanentPath);
 

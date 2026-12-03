@@ -9,9 +9,7 @@ enum LocationFailure {
 class LocationException implements Exception {
   final LocationFailure failure;
 
-  const LocationException(
-    this.failure
-  );
+  const LocationException(this.failure);
 }
 
 class LocationService {
@@ -19,9 +17,7 @@ class LocationService {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
     if (!serviceEnabled) {
-      throw const LocationException(
-        LocationFailure.serviceDisabled
-      );
+      throw const LocationException(LocationFailure.serviceDisabled);
     }
 
     LocationPermission permission = await Geolocator.checkPermission();
@@ -31,19 +27,17 @@ class LocationService {
     }
 
     if (permission == LocationPermission.denied) {
-      throw const LocationException(
-        LocationFailure.permissionDenied,
-      );
+      throw const LocationException(LocationFailure.permissionDenied);
     }
 
     if (permission == LocationPermission.deniedForever) {
-      throw const LocationException(
-        LocationFailure.permissionDeniedForever,
-      );
+      throw const LocationException(LocationFailure.permissionDeniedForever);
     }
 
     return Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.medium,
+      ),
     );
   }
 

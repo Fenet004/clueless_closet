@@ -16,30 +16,20 @@ import '../widgets/clothing_picker.dart';
 import '../widgets/selection_chips.dart';
 
 class PickerScreen extends StatefulWidget {
-  const PickerScreen({
-    super.key,
-  });
+  const PickerScreen({super.key});
 
   @override
-  State<PickerScreen>
-      createState() {
+  State<PickerScreen> createState() {
     return _PickerScreenState();
   }
 }
 
-class _PickerScreenState
-    extends State<PickerScreen> {
-  final OutfitService
-      _outfitService =
-      OutfitService();
+class _PickerScreenState extends State<PickerScreen> {
+  final OutfitService _outfitService = OutfitService();
 
-  final WeatherService
-      _weatherService =
-      WeatherService();
+  final WeatherService _weatherService = WeatherService();
 
-  final LocationService
-      _locationService =
-      LocationService();
+  final LocationService _locationService = LocationService();
 
   WeatherInfo? weather;
 
@@ -48,12 +38,9 @@ class _PickerScreenState
   bool showMatchResult = false;
   bool outfitMarkedAsWorn = false;
 
-  bool
-      locationPermissionPermanentlyDenied =
-      false;
+  bool locationPermissionPermanentlyDenied = false;
 
-  bool locationServiceDisabled =
-      false;
+  bool locationServiceDisabled = false;
 
   String? locationMessage;
 
@@ -63,11 +50,9 @@ class _PickerScreenState
   int currentBottomIndex = 0;
   int currentShoeIndex = 0;
 
-  String selectedOccasion =
-      'Everyday';
+  String selectedOccasion = 'Everyday';
 
-  String selectedSeason =
-      'All';
+  String selectedSeason = 'All';
 
   final List<String> occasions = [
     'Everyday',
@@ -78,13 +63,7 @@ class _PickerScreenState
     'Formal',
   ];
 
-  final List<String> seasons = [
-    'All',
-    'Summer',
-    'Winter',
-    'Spring',
-    'Fall',
-  ];
+  final List<String> seasons = ['All', 'Summer', 'Winter', 'Spring', 'Fall'];
 
   @override
   void initState() {
@@ -93,49 +72,26 @@ class _PickerScreenState
     loadWeather();
   }
 
-  List<ClothingItem> _tops(
-    List<ClothingItem> wardrobe,
-  ) {
-    return wardrobe.where(
-      (item) {
-        return item.category ==
-            'Top';
-      },
-    ).toList();
+  List<ClothingItem> _tops(List<ClothingItem> wardrobe) {
+    return wardrobe.where((item) {
+      return item.category == 'Top';
+    }).toList();
   }
 
-  List<ClothingItem> _bottoms(
-    List<ClothingItem> wardrobe,
-  ) {
-    return wardrobe.where(
-      (item) {
-        return item.category ==
-            'Bottom';
-      },
-    ).toList();
+  List<ClothingItem> _bottoms(List<ClothingItem> wardrobe) {
+    return wardrobe.where((item) {
+      return item.category == 'Bottom';
+    }).toList();
   }
 
-  List<ClothingItem> _shoes(
-    List<ClothingItem> wardrobe,
-  ) {
-    return wardrobe.where(
-      (item) {
-        return item.category ==
-            'Shoes';
-      },
-    ).toList();
+  List<ClothingItem> _shoes(List<ClothingItem> wardrobe) {
+    return wardrobe.where((item) {
+      return item.category == 'Shoes';
+    }).toList();
   }
 
-  bool _outfitStillExists(
-    Outfit outfit,
-    List<ClothingItem> wardrobe,
-  ) {
-    final ids = wardrobe
-        .map(
-          (item) => item.id,
-        )
-        .whereType<int>()
-        .toSet();
+  bool _outfitStillExists(Outfit outfit, List<ClothingItem> wardrobe) {
+    final ids = wardrobe.map((item) => item.id).whereType<int>().toSet();
 
     return outfit.top.id != null &&
         outfit.bottom.id != null &&
@@ -163,31 +119,22 @@ class _PickerScreenState
     });
   }
 
-  Future<void>
-      loadWeather() async {
+  Future<void> loadWeather() async {
     setState(() {
       isWeatherLoading = true;
       locationMessage = null;
 
-      locationPermissionPermanentlyDenied =
-          false;
+      locationPermissionPermanentlyDenied = false;
 
-      locationServiceDisabled =
-          false;
+      locationServiceDisabled = false;
     });
 
     try {
-      final position =
-          await _locationService
-              .getCurrentLocation();
+      final position = await _locationService.getCurrentLocation();
 
-      final result =
-          await _weatherService
-              .getCurrentWeather(
-        latitude:
-            position.latitude,
-        longitude:
-            position.longitude,
+      final result = await _weatherService.getCurrentWeather(
+        latitude: position.latitude,
+        longitude: position.longitude,
       );
 
       if (!mounted) {
@@ -197,17 +144,13 @@ class _PickerScreenState
       setState(() {
         weather = result;
 
-        isWeatherLoading =
-            false;
+        isWeatherLoading = false;
 
-        locationMessage =
-            null;
+        locationMessage = null;
 
-        locationPermissionPermanentlyDenied =
-            false;
+        locationPermissionPermanentlyDenied = false;
 
-        locationServiceDisabled =
-            false;
+        locationServiceDisabled = false;
       });
     } on LocationException catch (e) {
       if (!mounted) {
@@ -216,37 +159,28 @@ class _PickerScreenState
 
       String message;
 
-      bool permanentlyDenied =
-          false;
+      bool permanentlyDenied = false;
 
-      bool serviceDisabled =
-          false;
+      bool serviceDisabled = false;
 
       switch (e.failure) {
-        case LocationFailure
-              .serviceDisabled:
-          message =
-              'Location services are turned off.';
+        case LocationFailure.serviceDisabled:
+          message = 'Location services are turned off.';
 
-          serviceDisabled =
-              true;
+          serviceDisabled = true;
 
           break;
 
-        case LocationFailure
-              .permissionDenied:
-          message =
-              'Location permission was denied.';
+        case LocationFailure.permissionDenied:
+          message = 'Location permission was denied.';
 
           break;
 
-        case LocationFailure
-              .permissionDeniedForever:
+        case LocationFailure.permissionDeniedForever:
           message =
               'Location permission is disabled. Enable it in app settings.';
 
-          permanentlyDenied =
-              true;
+          permanentlyDenied = true;
 
           break;
       }
@@ -254,17 +188,13 @@ class _PickerScreenState
       setState(() {
         weather = null;
 
-        isWeatherLoading =
-            false;
+        isWeatherLoading = false;
 
-        locationMessage =
-            message;
+        locationMessage = message;
 
-        locationPermissionPermanentlyDenied =
-            permanentlyDenied;
+        locationPermissionPermanentlyDenied = permanentlyDenied;
 
-        locationServiceDisabled =
-            serviceDisabled;
+        locationServiceDisabled = serviceDisabled;
       });
     } catch (e) {
       if (!mounted) {
@@ -274,166 +204,120 @@ class _PickerScreenState
       setState(() {
         weather = null;
 
-        isWeatherLoading =
-            false;
+        isWeatherLoading = false;
 
-        locationMessage =
-            'Could not load local weather.';
+        locationMessage = 'Could not load local weather.';
       });
     }
   }
 
-  void nextTop(
-    List<ClothingItem> tops,
-  ) {
+  void nextTop(List<ClothingItem> tops) {
     if (tops.isEmpty) {
       return;
     }
 
     setState(() {
-      currentTopIndex =
-          (currentTopIndex + 1) %
-              tops.length;
+      currentTopIndex = (currentTopIndex + 1) % tops.length;
 
       selectedOutfit = null;
       showMatchResult = false;
-      outfitMarkedAsWorn =
-          false;
+      outfitMarkedAsWorn = false;
     });
   }
 
-  void previousTop(
-    List<ClothingItem> tops,
-  ) {
+  void previousTop(List<ClothingItem> tops) {
     if (tops.isEmpty) {
       return;
     }
 
     setState(() {
-      currentTopIndex =
-          (currentTopIndex -
-                  1 +
-                  tops.length) %
-              tops.length;
+      currentTopIndex = (currentTopIndex - 1 + tops.length) % tops.length;
 
       selectedOutfit = null;
       showMatchResult = false;
-      outfitMarkedAsWorn =
-          false;
+      outfitMarkedAsWorn = false;
     });
   }
 
-  void nextBottom(
-    List<ClothingItem> bottoms,
-  ) {
+  void nextBottom(List<ClothingItem> bottoms) {
+    if (bottoms.isEmpty) {
+      return;
+    }
+
+    setState(() {
+      currentBottomIndex = (currentBottomIndex + 1) % bottoms.length;
+
+      selectedOutfit = null;
+      showMatchResult = false;
+      outfitMarkedAsWorn = false;
+    });
+  }
+
+  void previousBottom(List<ClothingItem> bottoms) {
     if (bottoms.isEmpty) {
       return;
     }
 
     setState(() {
       currentBottomIndex =
-          (currentBottomIndex + 1) %
-              bottoms.length;
+          (currentBottomIndex - 1 + bottoms.length) % bottoms.length;
 
       selectedOutfit = null;
       showMatchResult = false;
-      outfitMarkedAsWorn =
-          false;
+      outfitMarkedAsWorn = false;
     });
   }
 
-  void previousBottom(
-    List<ClothingItem> bottoms,
-  ) {
-    if (bottoms.isEmpty) {
-      return;
-    }
-
-    setState(() {
-      currentBottomIndex =
-          (currentBottomIndex -
-                  1 +
-                  bottoms.length) %
-              bottoms.length;
-
-      selectedOutfit = null;
-      showMatchResult = false;
-      outfitMarkedAsWorn =
-          false;
-    });
-  }
-
-  void nextShoe(
-    List<ClothingItem> shoes,
-  ) {
+  void nextShoe(List<ClothingItem> shoes) {
     if (shoes.isEmpty) {
       return;
     }
 
     setState(() {
-      currentShoeIndex =
-          (currentShoeIndex + 1) %
-              shoes.length;
+      currentShoeIndex = (currentShoeIndex + 1) % shoes.length;
 
       selectedOutfit = null;
       showMatchResult = false;
-      outfitMarkedAsWorn =
-          false;
+      outfitMarkedAsWorn = false;
     });
   }
 
-  void previousShoe(
-    List<ClothingItem> shoes,
-  ) {
+  void previousShoe(List<ClothingItem> shoes) {
     if (shoes.isEmpty) {
       return;
     }
 
     setState(() {
-      currentShoeIndex =
-          (currentShoeIndex -
-                  1 +
-                  shoes.length) %
-              shoes.length;
+      currentShoeIndex = (currentShoeIndex - 1 + shoes.length) % shoes.length;
 
       selectedOutfit = null;
       showMatchResult = false;
-      outfitMarkedAsWorn =
-          false;
+      outfitMarkedAsWorn = false;
     });
   }
 
   Future<void> pickOutfit({
-    required List<ClothingItem>
-        tops,
-    required List<ClothingItem>
-        bottoms,
-    required List<ClothingItem>
-        shoes,
-    required List<OutfitHistory>
-        history,
+    required List<ClothingItem> tops,
+    required List<ClothingItem> bottoms,
+    required List<ClothingItem> shoes,
+    required List<OutfitHistory> history,
   }) async {
     if (isPickingOutfit) {
       return;
     }
 
-    final outfit =
-        _outfitService
-            .generateOutfit(
+    final outfit = _outfitService.generateOutfit(
       tops: tops,
       bottoms: bottoms,
       shoes: shoes,
-      occasion:
-          selectedOccasion,
-      season:
-          selectedSeason,
+      occasion: selectedOccasion,
+      season: selectedSeason,
       history: history,
       weather: weather,
     );
 
     if (outfit == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
             'Add at least one top, bottom, and pair of shoes first.',
@@ -448,44 +332,27 @@ class _PickerScreenState
       isPickingOutfit = true;
       selectedOutfit = null;
       showMatchResult = false;
-      outfitMarkedAsWorn =
-          false;
+      outfitMarkedAsWorn = false;
     });
 
-    for (int i = 0;
-        i < 16;
-        i++) {
+    for (int i = 0; i < 16; i++) {
       if (!mounted) {
         return;
       }
 
       setState(() {
-        currentTopIndex =
-            (currentTopIndex +
-                    1) %
-                tops.length;
+        currentTopIndex = (currentTopIndex + 1) % tops.length;
 
         if (i % 2 == 0) {
-          currentBottomIndex =
-              (currentBottomIndex +
-                      1) %
-                  bottoms.length;
+          currentBottomIndex = (currentBottomIndex + 1) % bottoms.length;
         }
 
         if (i % 3 == 0) {
-          currentShoeIndex =
-              (currentShoeIndex +
-                      1) %
-                  shoes.length;
+          currentShoeIndex = (currentShoeIndex + 1) % shoes.length;
         }
       });
 
-      await Future.delayed(
-        Duration(
-          milliseconds:
-              60 + (i * 14),
-        ),
-      );
+      await Future.delayed(Duration(milliseconds: 60 + (i * 14)));
     }
 
     if (!mounted) {
@@ -493,132 +360,86 @@ class _PickerScreenState
     }
 
     setState(() {
-      currentTopIndex =
-          tops.indexOf(
-        outfit.top,
-      );
+      currentTopIndex = tops.indexOf(outfit.top);
 
-      currentBottomIndex =
-          bottoms.indexOf(
-        outfit.bottom,
-      );
+      currentBottomIndex = bottoms.indexOf(outfit.bottom);
 
-      currentShoeIndex =
-          shoes.indexOf(
-        outfit.shoes,
-      );
+      currentShoeIndex = shoes.indexOf(outfit.shoes);
 
-      selectedOutfit =
-          outfit;
+      selectedOutfit = outfit;
 
-      isPickingOutfit =
-          false;
+      isPickingOutfit = false;
 
-      showMatchResult =
-          true;
+      showMatchResult = true;
     });
   }
 
   void saveFavoriteOutfit() {
-    final outfit =
-        selectedOutfit;
+    final outfit = selectedOutfit;
 
     if (outfit == null) {
       return;
     }
 
     if (outfit.top.id == null ||
-        outfit.bottom.id ==
-            null ||
-        outfit.shoes.id ==
-            null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(
-        const SnackBar(
-          content: Text(
-            'This outfit cannot be saved yet.',
-          ),
-        ),
+        outfit.bottom.id == null ||
+        outfit.shoes.id == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This outfit cannot be saved yet.')),
       );
 
       return;
     }
 
-    context
-        .read<ClosetBloc>()
-        .add(
-          FavoriteAdded(
-            SavedOutfit(
-              topId:
-                  outfit.top.id!,
-              bottomId:
-                  outfit
-                      .bottom.id!,
-              shoeId:
-                  outfit
-                      .shoes.id!,
-              score:
-                  outfit.score,
-            ),
-          ),
-        );
+    context.read<ClosetBloc>().add(
+      FavoriteAdded(
+        SavedOutfit(
+          topId: outfit.top.id!,
+          bottomId: outfit.bottom.id!,
+          shoeId: outfit.shoes.id!,
+          score: outfit.score,
+        ),
+      ),
+    );
   }
 
   void wearSelectedOutfit() {
-    final outfit =
-        selectedOutfit;
+    final outfit = selectedOutfit;
 
     if (outfit == null) {
       return;
     }
 
     if (outfit.top.id == null ||
-        outfit.bottom.id ==
-            null ||
-        outfit.shoes.id ==
-            null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(
+        outfit.bottom.id == null ||
+        outfit.shoes.id == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'This outfit cannot be added to history.',
-          ),
+          content: Text('This outfit cannot be added to history.'),
         ),
       );
 
       return;
     }
 
-    context
-        .read<ClosetBloc>()
-        .add(
-          HistoryAdded(
-            OutfitHistory(
-              topId:
-                  outfit.top.id!,
-              bottomId:
-                  outfit
-                      .bottom.id!,
-              shoeId:
-                  outfit
-                      .shoes.id!,
-              score:
-                  outfit.score,
-              wornAt:
-                  DateTime.now(),
-            ),
-          ),
-        );
+    context.read<ClosetBloc>().add(
+      HistoryAdded(
+        OutfitHistory(
+          topId: outfit.top.id!,
+          bottomId: outfit.bottom.id!,
+          shoeId: outfit.shoes.id!,
+          score: outfit.score,
+          wornAt: DateTime.now(),
+        ),
+      ),
+    );
 
     setState(() {
-      outfitMarkedAsWorn =
-          true;
+      outfitMarkedAsWorn = true;
     });
   }
 
-  String getMatchMessage(
-    int score,
-  ) {
+  String getMatchMessage(int score) {
     if (score >= 90) {
       return 'Perfect match!';
     }
@@ -634,24 +455,16 @@ class _PickerScreenState
     return 'Try another combination';
   }
 
-  Widget _buildSectionTitle(
-    String title,
-  ) {
+  Widget _buildSectionTitle(String title) {
     return Padding(
-      padding:
-          const EdgeInsets.only(
-        bottom: 8,
-      ),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         title,
-        style:
-            const TextStyle(
+        style: const TextStyle(
           fontSize: 13,
-          fontWeight:
-              FontWeight.w800,
+          fontWeight: FontWeight.w800,
           letterSpacing: 1.2,
-          color:
-              Colors.black54,
+          color: Colors.black54,
         ),
       ),
     );
@@ -661,29 +474,17 @@ class _PickerScreenState
     if (isWeatherLoading) {
       return const Card(
         child: Padding(
-          padding:
-              EdgeInsets.all(
-            20,
-          ),
+          padding: EdgeInsets.all(20),
           child: Row(
-            mainAxisAlignment:
-                MainAxisAlignment
-                    .center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SizedBox(
                 width: 20,
                 height: 20,
-                child:
-                    CircularProgressIndicator(
-                  strokeWidth: 2,
-                ),
+                child: CircularProgressIndicator(strokeWidth: 2),
               ),
-              SizedBox(
-                width: 12,
-              ),
-              Text(
-                'Getting local weather...',
-              ),
+              SizedBox(width: 12),
+              Text('Getting local weather...'),
             ],
           ),
         ),
@@ -694,76 +495,44 @@ class _PickerScreenState
       Widget recoveryButton;
 
       if (locationPermissionPermanentlyDenied) {
-        recoveryButton =
-            OutlinedButton.icon(
+        recoveryButton = OutlinedButton.icon(
           onPressed: () {
-            _locationService
-                .openAppSettings();
+            _locationService.openAppSettings();
           },
-          icon: const Icon(
-            Icons.settings,
-          ),
-          label: const Text(
-            'OPEN SETTINGS',
-          ),
+          icon: const Icon(Icons.settings),
+          label: const Text('OPEN SETTINGS'),
         );
       } else if (locationServiceDisabled) {
-        recoveryButton =
-            OutlinedButton.icon(
+        recoveryButton = OutlinedButton.icon(
           onPressed: () {
-            _locationService
-                .openLocationSettings();
+            _locationService.openLocationSettings();
           },
-          icon: const Icon(
-            Icons
-                .location_on_outlined,
-          ),
-          label: const Text(
-            'TURN ON LOCATION',
-          ),
+          icon: const Icon(Icons.location_on_outlined),
+          label: const Text('TURN ON LOCATION'),
         );
       } else {
-        recoveryButton =
-            OutlinedButton.icon(
-          onPressed:
-              loadWeather,
-          icon: const Icon(
-            Icons.refresh,
-          ),
-          label: const Text(
-            'TRY AGAIN',
-          ),
+        recoveryButton = OutlinedButton.icon(
+          onPressed: loadWeather,
+          icon: const Icon(Icons.refresh),
+          label: const Text('TRY AGAIN'),
         );
       }
 
       return Card(
         child: Padding(
-          padding:
-              const EdgeInsets.all(
-            16,
-          ),
+          padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              const Icon(
-                Icons
-                    .location_off_outlined,
-                size: 32,
-              ),
+              const Icon(Icons.location_off_outlined, size: 32),
 
-              const SizedBox(
-                height: 8,
-              ),
+              const SizedBox(height: 8),
 
               Text(
-                locationMessage ??
-                    'Weather unavailable',
-                textAlign:
-                    TextAlign.center,
+                locationMessage ?? 'Weather unavailable',
+                textAlign: TextAlign.center,
               ),
 
-              const SizedBox(
-                height: 12,
-              ),
+              const SizedBox(height: 12),
 
               recoveryButton,
             ],
@@ -773,248 +542,144 @@ class _PickerScreenState
     }
 
     return Container(
-      padding:
-          const EdgeInsets
-              .symmetric(
-        horizontal: 16,
-        vertical: 14,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius:
-            BorderRadius.circular(
-          18,
-        ),
-        border: Border.all(
-          color:
-              Colors.black12,
-        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.black12),
       ),
       child: Row(
         children: [
           Container(
             width: 42,
             height: 42,
-            decoration:
-                const BoxDecoration(
-              color:
-                  Color(
-                0xFFFFF0A6,
-              ),
-              shape:
-                  BoxShape.circle,
+            decoration: const BoxDecoration(
+              color: Color(0xFFFFF0A6),
+              shape: BoxShape.circle,
             ),
             child: Icon(
               weather!.isRainy
-                  ? Icons
-                      .umbrella_outlined
-                  : Icons
-                      .wb_sunny_outlined,
+                  ? Icons.umbrella_outlined
+                  : Icons.wb_sunny_outlined,
             ),
           ),
 
-          const SizedBox(
-            width: 12,
-          ),
+          const SizedBox(width: 12),
 
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment
-                      .start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   '${weather!.temperature.toStringAsFixed(1)}°C',
-                  style:
-                      const TextStyle(
+                  style: const TextStyle(
                     fontSize: 18,
-                    fontWeight:
-                        FontWeight
-                            .w700,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
 
-                const SizedBox(
-                  height: 2,
-                ),
+                const SizedBox(height: 2),
 
                 Text(
                   weather!.isRainy
                       ? 'Rainy • ${weather!.temperatureCategory}'
                       : '${weather!.temperatureCategory} • No rain',
-                  style:
-                      const TextStyle(
-                    color:
-                        Colors
-                            .black54,
-                  ),
+                  style: const TextStyle(color: Colors.black54),
                 ),
               ],
             ),
           ),
 
-          IconButton(
-            onPressed:
-                loadWeather,
-            icon: const Icon(
-              Icons.refresh,
-            ),
-          ),
+          IconButton(onPressed: loadWeather, icon: const Icon(Icons.refresh)),
         ],
       ),
     );
   }
 
   Widget _buildResult() {
-    final outfit =
-        selectedOutfit;
+    final outfit = selectedOutfit;
 
     if (outfit == null) {
-      return const SizedBox
-          .shrink();
+      return const SizedBox.shrink();
     }
 
     return AnimatedOpacity(
-      duration:
-          const Duration(
-        milliseconds: 500,
-      ),
-      opacity:
-          showMatchResult
-              ? 1
-              : 0,
+      duration: const Duration(milliseconds: 500),
+      opacity: showMatchResult ? 1 : 0,
       child: Container(
-        padding:
-            const EdgeInsets.all(
-          20,
-        ),
-        decoration:
-            BoxDecoration(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius:
-              BorderRadius.circular(
-            22,
-          ),
-          border: Border.all(
-            color:
-                Colors.black12,
-          ),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: Colors.black12),
         ),
         child: Column(
           children: [
             Row(
-              mainAxisAlignment:
-                  MainAxisAlignment
-                      .spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment
-                          .start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
                       'MATCH SCORE',
-                      style:
-                          TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color:
-                            Colors
-                                .black54,
-                        fontWeight:
-                            FontWeight
-                                .w700,
-                        letterSpacing:
-                            1,
+                        color: Colors.black54,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1,
                       ),
                     ),
 
-                    const SizedBox(
-                      height: 4,
-                    ),
+                    const SizedBox(height: 4),
 
                     Text(
                       '${outfit.score}%',
-                      style:
-                          const TextStyle(
+                      style: const TextStyle(
                         fontSize: 32,
-                        fontWeight:
-                            FontWeight
-                                .w800,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ],
                 ),
 
-                IconButton
-                    .filledTonal(
-                  onPressed:
-                      saveFavoriteOutfit,
-                  icon:
-                      const Icon(
-                    Icons
-                        .favorite_border,
-                  ),
+                IconButton.filledTonal(
+                  onPressed: saveFavoriteOutfit,
+                  icon: const Icon(Icons.favorite_border),
                 ),
               ],
             ),
 
-            const SizedBox(
-              height: 10,
-            ),
+            const SizedBox(height: 10),
 
             Align(
-              alignment:
-                  Alignment
-                      .centerLeft,
+              alignment: Alignment.centerLeft,
               child: Text(
-                getMatchMessage(
-                  outfit.score,
-                ),
-                style:
-                    const TextStyle(
+                getMatchMessage(outfit.score),
+                style: const TextStyle(
                   fontSize: 16,
-                  fontWeight:
-                      FontWeight
-                          .w600,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
 
-            const SizedBox(
-              height: 4,
-            ),
+            const SizedBox(height: 4),
 
             Align(
-              alignment:
-                  Alignment
-                      .centerLeft,
+              alignment: Alignment.centerLeft,
               child: Text(
                 '$selectedOccasion • $selectedSeason',
-                style:
-                    const TextStyle(
-                  color:
-                      Colors
-                          .black54,
-                ),
+                style: const TextStyle(color: Colors.black54),
               ),
             ),
 
-            const SizedBox(
-              height: 18,
-            ),
+            const SizedBox(height: 18),
 
             ElevatedButton.icon(
-              onPressed:
-                  outfitMarkedAsWorn
-                      ? null
-                      : wearSelectedOutfit,
-              icon: const Icon(
-                Icons.check,
-              ),
+              onPressed: outfitMarkedAsWorn ? null : wearSelectedOutfit,
+              icon: const Icon(Icons.check),
               label: Text(
-                outfitMarkedAsWorn
-                    ? 'WORN TODAY'
-                    : 'WEAR THIS OUTFIT',
+                outfitMarkedAsWorn ? 'WORN TODAY' : 'WEAR THIS OUTFIT',
               ),
             ),
           ],
@@ -1026,45 +691,21 @@ class _PickerScreenState
   Widget _buildEmptyState() {
     return const Center(
       child: Padding(
-        padding:
-            EdgeInsets.all(
-          32,
-        ),
+        padding: EdgeInsets.all(32),
         child: Column(
-          mainAxisAlignment:
-              MainAxisAlignment
-                  .center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons
-                  .auto_awesome_outlined,
-              size: 64,
-              color:
-                  Colors.black38,
-            ),
-            SizedBox(
-              height: 20,
-            ),
+            Icon(Icons.auto_awesome_outlined, size: 64, color: Colors.black38),
+            SizedBox(height: 20),
             Text(
               'Not enough clothing yet',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight:
-                    FontWeight
-                        .w700,
-              ),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
             ),
-            SizedBox(
-              height: 8,
-            ),
+            SizedBox(height: 8),
             Text(
               'Add at least one top, one bottom, and one pair of shoes to generate an outfit.',
-              textAlign:
-                  TextAlign.center,
-              style: TextStyle(
-                color:
-                    Colors.black54,
-              ),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.black54),
             ),
           ],
         ),
@@ -1073,400 +714,229 @@ class _PickerScreenState
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-    return BlocListener<
-        ClosetBloc,
-        ClosetState>(
+  Widget build(BuildContext context) {
+    return BlocListener<ClosetBloc, ClosetState>(
       listenWhen: (previous, current) {
         return previous.wardrobe != current.wardrobe;
       },
       listener: (context, state) {
         _handleWardrobeChange(state);
       },
-      child: BlocBuilder<
-          ClosetBloc,
-          ClosetState>(
-            builder:
-          (context, state) {
-        if (state.isLoading) {
-          return const Scaffold(
-            body: Center(
-              child:
-                  CircularProgressIndicator(),
-            ),
-          );
-        }
+      child: BlocBuilder<ClosetBloc, ClosetState>(
+        builder: (context, state) {
+          if (state.isLoading) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
 
-        final wardrobe =
-            state.wardrobe;
+          final wardrobe = state.wardrobe;
 
-        final tops =
-            _tops(
-          wardrobe,
-        );
+          final tops = _tops(wardrobe);
 
-        final bottoms =
-            _bottoms(
-          wardrobe,
-        );
+          final bottoms = _bottoms(wardrobe);
 
-        final shoes =
-            _shoes(
-          wardrobe,
-        );
+          final shoes = _shoes(wardrobe);
 
-        final canGenerateOutfit =
-            tops.isNotEmpty &&
-                bottoms.isNotEmpty &&
-                shoes.isNotEmpty;
+          final canGenerateOutfit =
+              tops.isNotEmpty && bottoms.isNotEmpty && shoes.isNotEmpty;
 
-        final safeTopIndex =
-            tops.isEmpty
-                ? 0
-                : currentTopIndex
-                    .clamp(
-                      0,
-                      tops.length -
-                          1,
-                    )
-                    .toInt();
+          final safeTopIndex = tops.isEmpty
+              ? 0
+              : currentTopIndex.clamp(0, tops.length - 1).toInt();
 
-        final safeBottomIndex =
-            bottoms.isEmpty
-                ? 0
-                : currentBottomIndex
-                    .clamp(
-                      0,
-                      bottoms
-                              .length -
-                          1,
-                    )
-                    .toInt();
+          final safeBottomIndex = bottoms.isEmpty
+              ? 0
+              : currentBottomIndex.clamp(0, bottoms.length - 1).toInt();
 
-        final safeShoeIndex =
-            shoes.isEmpty
-                ? 0
-                : currentShoeIndex
-                    .clamp(
-                      0,
-                      shoes.length -
-                          1,
-                    )
-                    .toInt();
+          final safeShoeIndex = shoes.isEmpty
+              ? 0
+              : currentShoeIndex.clamp(0, shoes.length - 1).toInt();
 
-        if (!canGenerateOutfit) {
+          if (!canGenerateOutfit) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('Outfit Picker')),
+              body: _buildEmptyState(),
+            );
+          }
+
+          final currentTop = tops[safeTopIndex];
+
+          final currentBottom = bottoms[safeBottomIndex];
+
+          final currentShoe = shoes[safeShoeIndex];
+
           return Scaffold(
-            appBar: AppBar(
-              title:
-                  const Text(
-                'Outfit Picker',
-              ),
-            ),
-            body:
-                _buildEmptyState(),
-          );
-        }
-
-        final currentTop =
-            tops[
-                safeTopIndex];
-
-        final currentBottom =
-            bottoms[
-                safeBottomIndex];
-
-        final currentShoe =
-            shoes[
-                safeShoeIndex];
-
-        return Scaffold(
-          appBar: AppBar(
-            title: const Text(
-              'Outfit Picker',
-            ),
-          ),
-          body: SafeArea(
-            child:
-                SingleChildScrollView(
-              padding:
-                  const EdgeInsets
-                      .all(
-                20,
-              ),
-              child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment
-                        .stretch,
-                children: [
-                  const Text(
-                    'CLUELESS CLOSET',
-                    style:
-                        TextStyle(
-                      fontSize: 12,
-                      fontWeight:
-                          FontWeight
-                              .w800,
-                      letterSpacing:
-                          2,
-                      color:
-                          Color(
-                        0xFF9B7F00,
+            appBar: AppBar(title: const Text('Outfit Picker')),
+            body: SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'CLUELESS CLOSET',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 2,
+                        color: Color(0xFF9B7F00),
                       ),
                     ),
-                  ),
 
-                  const SizedBox(
-                    height: 4,
-                  ),
+                    const SizedBox(height: 4),
 
-                  const Text(
-                    'Build your look',
-                    style:
-                        TextStyle(
-                      fontSize: 28,
-                      fontWeight:
-                          FontWeight
-                              .w800,
+                    const Text(
+                      'Build your look',
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
 
-                  const SizedBox(
-                    height: 6,
-                  ),
+                    const SizedBox(height: 6),
 
-                  const Text(
-                    'Choose your plans and let your closet do the rest.',
-                    style:
-                        TextStyle(
-                      fontSize: 14,
-                      color:
-                          Colors
-                              .black54,
+                    const Text(
+                      'Choose your plans and let your closet do the rest.',
+                      style: TextStyle(fontSize: 14, color: Colors.black54),
                     ),
-                  ),
 
-                  const SizedBox(
-                    height: 20,
-                  ),
+                    const SizedBox(height: 20),
 
-                  _buildWeatherCard(),
+                    _buildWeatherCard(),
 
-                  const SizedBox(
-                    height: 24,
-                  ),
+                    const SizedBox(height: 24),
 
-                  SelectionChips(
-                    title:
-                        'Where are you going?',
-                    options:
-                        occasions,
-                    selectedValue:
-                        selectedOccasion,
-                    onSelected:
-                        (occasion) {
-                      setState(() {
-                        selectedOccasion =
-                            occasion;
+                    SelectionChips(
+                      title: 'Where are you going?',
+                      options: occasions,
+                      selectedValue: selectedOccasion,
+                      onSelected: (occasion) {
+                        setState(() {
+                          selectedOccasion = occasion;
 
-                        selectedOutfit =
-                            null;
+                          selectedOutfit = null;
 
-                        showMatchResult =
-                            false;
+                          showMatchResult = false;
 
-                        outfitMarkedAsWorn =
-                            false;
-                      });
-                    },
-                  ),
+                          outfitMarkedAsWorn = false;
+                        });
+                      },
+                    ),
 
-                  const SizedBox(
-                    height: 24,
-                  ),
+                    const SizedBox(height: 24),
 
-                  SelectionChips(
-                    title:
-                        'Season',
-                    options:
-                        seasons,
-                    selectedValue:
-                        selectedSeason,
-                    onSelected:
-                        (season) {
-                      setState(() {
-                        selectedSeason =
-                            season;
+                    SelectionChips(
+                      title: 'Season',
+                      options: seasons,
+                      selectedValue: selectedSeason,
+                      onSelected: (season) {
+                        setState(() {
+                          selectedSeason = season;
 
-                        selectedOutfit =
-                            null;
+                          selectedOutfit = null;
 
-                        showMatchResult =
-                            false;
+                          showMatchResult = false;
 
-                        outfitMarkedAsWorn =
-                            false;
-                      });
-                    },
-                  ),
+                          outfitMarkedAsWorn = false;
+                        });
+                      },
+                    ),
 
-                  const SizedBox(
-                    height: 32,
-                  ),
+                    const SizedBox(height: 32),
 
-                  _buildSectionTitle(
-                    'TOP',
-                  ),
+                    _buildSectionTitle('TOP'),
 
-                  ClothingPicker(
-                    item:
-                        currentTop,
-                    onPrevious: () {
-                      currentTopIndex =
-                          safeTopIndex;
+                    ClothingPicker(
+                      item: currentTop,
+                      onPrevious: () {
+                        currentTopIndex = safeTopIndex;
 
-                      previousTop(
-                        tops,
-                      );
-                    },
-                    onNext: () {
-                      currentTopIndex =
-                          safeTopIndex;
+                        previousTop(tops);
+                      },
+                      onNext: () {
+                        currentTopIndex = safeTopIndex;
 
-                      nextTop(
-                        tops,
-                      );
-                    },
-                    enabled:
-                        !isPickingOutfit,
-                  ),
+                        nextTop(tops);
+                      },
+                      enabled: !isPickingOutfit,
+                    ),
 
-                  const SizedBox(
-                    height: 28,
-                  ),
+                    const SizedBox(height: 28),
 
-                  _buildSectionTitle(
-                    'BOTTOM',
-                  ),
+                    _buildSectionTitle('BOTTOM'),
 
-                  ClothingPicker(
-                    item:
-                        currentBottom,
-                    onPrevious: () {
-                      currentBottomIndex =
-                          safeBottomIndex;
+                    ClothingPicker(
+                      item: currentBottom,
+                      onPrevious: () {
+                        currentBottomIndex = safeBottomIndex;
 
-                      previousBottom(
-                        bottoms,
-                      );
-                    },
-                    onNext: () {
-                      currentBottomIndex =
-                          safeBottomIndex;
+                        previousBottom(bottoms);
+                      },
+                      onNext: () {
+                        currentBottomIndex = safeBottomIndex;
 
-                      nextBottom(
-                        bottoms,
-                      );
-                    },
-                    enabled:
-                        !isPickingOutfit,
-                  ),
+                        nextBottom(bottoms);
+                      },
+                      enabled: !isPickingOutfit,
+                    ),
 
-                  const SizedBox(
-                    height: 28,
-                  ),
+                    const SizedBox(height: 28),
 
-                  _buildSectionTitle(
-                    'SHOES',
-                  ),
+                    _buildSectionTitle('SHOES'),
 
-                  ClothingPicker(
-                    item:
-                        currentShoe,
-                    onPrevious: () {
-                      currentShoeIndex =
-                          safeShoeIndex;
+                    ClothingPicker(
+                      item: currentShoe,
+                      onPrevious: () {
+                        currentShoeIndex = safeShoeIndex;
 
-                      previousShoe(
-                        shoes,
-                      );
-                    },
-                    onNext: () {
-                      currentShoeIndex =
-                          safeShoeIndex;
+                        previousShoe(shoes);
+                      },
+                      onNext: () {
+                        currentShoeIndex = safeShoeIndex;
 
-                      nextShoe(
-                        shoes,
-                      );
-                    },
-                    enabled:
-                        !isPickingOutfit,
-                  ),
+                        nextShoe(shoes);
+                      },
+                      enabled: !isPickingOutfit,
+                    ),
 
-                  const SizedBox(
-                    height: 32,
-                  ),
+                    const SizedBox(height: 32),
 
-                  _buildResult(),
+                    _buildResult(),
 
-                  const SizedBox(
-                    height: 20,
-                  ),
+                    const SizedBox(height: 20),
 
-                  ElevatedButton.icon(
-                    onPressed:
-                        isPickingOutfit
-                            ? null
-                            : () {
-                                pickOutfit(
-                                  tops:
-                                      tops,
-                                  bottoms:
-                                      bottoms,
-                                  shoes:
-                                      shoes,
-                                  history:
-                                      state.history,
-                                );
-                              },
-                    icon:
-                        isPickingOutfit
-                            ? const SizedBox
-                                .shrink()
-                            : const Icon(
-                                Icons
-                                    .auto_awesome,
-                              ),
-                    label:
-                        isPickingOutfit
-                            ? const SizedBox(
-                                width:
-                                    22,
-                                height:
-                                    22,
-                                child:
-                                    CircularProgressIndicator(
-                                  strokeWidth:
-                                      2,
-                                ),
-                              )
-                            : const Text(
-                                'FIND MY OUTFIT',
-                              ),
-                  ),
+                    ElevatedButton.icon(
+                      onPressed: isPickingOutfit
+                          ? null
+                          : () {
+                              pickOutfit(
+                                tops: tops,
+                                bottoms: bottoms,
+                                shoes: shoes,
+                                history: state.history,
+                              );
+                            },
+                      icon: isPickingOutfit
+                          ? const SizedBox.shrink()
+                          : const Icon(Icons.auto_awesome),
+                      label: isPickingOutfit
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('FIND MY OUTFIT'),
+                    ),
 
-                  const SizedBox(
-                    height: 24,
-                  ),
-                ],
+                    const SizedBox(height: 24),
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      },
-          )
-      
+          );
+        },
+      ),
     );
   }
 }
